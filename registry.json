@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "updated_at": "2026-03-15T00:00:00Z",
+  "tools": [
+    {
+      "name": "HTTP Fetcher",
+      "slug": "http-fetcher",
+      "description": "Fetch content from HTTP/HTTPS URLs and return the response body.",
+      "author": "Selfsupervised AI",
+      "tags": ["http", "fetch", "web"],
+      "handlerType": "http",
+      "definition": {
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string", "description": "The URL to fetch" },
+            "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" },
+            "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+          },
+          "required": ["url"]
+        }
+      },
+      "handlerConfig": {
+        "url": "{{url}}",
+        "method": "{{method}}",
+        "headers": "{{headers}}"
+      }
+    },
+    {
+      "name": "JSON Transformer",
+      "slug": "json-transformer",
+      "description": "Transform JSON data using JMESPath expressions.",
+      "author": "Selfsupervised AI",
+      "tags": ["json", "transform", "jmespath"],
+      "handlerType": "python",
+      "definition": {
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data": { "description": "The JSON data to transform" },
+            "expression": { "type": "string", "description": "JMESPath expression to apply" }
+          },
+          "required": ["data", "expression"]
+        }
+      },
+      "handlerConfig": {
+        "script": "import jmespath\nresult = jmespath.search(expression, data)\nprint(json.dumps(result))"
+      }
+    },
+    {
+      "name": "Shell Runner",
+      "slug": "shell-runner",
+      "description": "Execute shell commands and return stdout/stderr output.",
+      "author": "Selfsupervised AI",
+      "tags": ["shell", "command", "system"],
+      "handlerType": "shell",
+      "definition": {
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "command": { "type": "string", "description": "The shell command to execute" },
+            "cwd": { "type": "string", "description": "Working directory (optional)" },
+            "timeout": { "type": "number", "description": "Timeout in seconds (default 30)", "default": 30 }
+          },
+          "required": ["command"]
+        }
+      },
+      "handlerConfig": {
+        "command": "{{command}}",
+        "cwd": "{{cwd}}",
+        "timeout": "{{timeout}}"
+      }
+    }
+  ]
+}

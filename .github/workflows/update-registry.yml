@@ -1,0 +1,29 @@
+name: Validate Registry
+
+on:
+  push:
+    branches: [main]
+    paths: ["registry.json"]
+  pull_request:
+    paths: ["registry.json"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON
+        run: python3 -c "import json; data = json.load(open('registry.json')); assert 'tools' in data; print(f'Valid: {len(data[\"tools\"])} tools')"
+      - name: Check required fields
+        run: |
+          python3 -c "
+          import json
+          data = json.load(open('registry.json'))
+          required = ['name', 'slug', 'description', 'handlerType', 'definition', 'handlerConfig']
+          valid_types = ('http', 'shell', 'python', 'file_read')
+          for i, t in enumerate(data['tools']):
+              for field in required:
+                  assert field in t, f'Tool {i} missing {field}'
+              assert t['handlerType'] in valid_types, f'Tool {i} invalid handlerType'
+          print('All tools valid')
+          "
